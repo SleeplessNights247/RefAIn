@@ -364,10 +364,10 @@
       inset: 0;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
+      align-items: flex-start;
+      justify-content: flex-start;
       pointer-events: auto;
+      overflow-y: auto;
     }
 
     .output-placeholder-icon {
@@ -385,12 +385,13 @@
 
     .output-placeholder-text {
       width: 100%;
-      height: 100%;
       padding: 22px 24px;
-      font-size: 13.5px;
+      font-size: 15px;
       color: var(--text-muted);
-      font-weight: 400;
-      line-height: 1.6;
+      font-family: 'Sora', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+      margin: 0;
     }
 
     .editor-pane-footer {
@@ -587,15 +588,6 @@
       transform: translateY(0);
     }
 
-    .shortcut-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: 'DM Mono', monospace;
-      padding: 3px 8px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-    }
-
     /* FILES TAB --- */
     .files-tab-container {
       display: grid;
@@ -609,42 +601,6 @@
     }
 
     /* ─── INFO BAR ─── */
-    .info-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 32px;
-      padding: 12px 0 4px;
-      animation: fadeIn 0.5s ease 0.2s both;
-    }
-
-    .info-stat {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-
-    .info-stat-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 6px var(--success);
-    }
-
-    .info-stat-dot.yellow {
-      background: #fbbf24;
-      box-shadow: 0 0 6px #fbbf24;
-    }
-
-    .info-stat-dot.blue {
-      background: var(--accent);
-      box-shadow: 0 0 6px var(--accent);
-    }
-
-
 
     /* ─── SCROLLBAR ─── */
     ::-webkit-scrollbar {
@@ -785,9 +741,11 @@
           </div>
         </div>
         <div class="editor-pane-body">
-          <p class="output-placeholder-text">
-              Your paraphrased text will appear here
-          </p>
+          <div class="output-placeholder">
+            <p class="output-placeholder-text">
+                Your paraphrased text will appear here
+            </p>
+          </div>
         </div>
         <div class="editor-pane-footer">
           <span class="word-count">— / —</span>
@@ -808,21 +766,12 @@
     <!-- Bottom Toolbar -->
     <div class="toolbar">
       <div class="toolbar-left">
-
-      </div>
-      <div class="toolbar-right">
-        <span class="shortcut-hint">⌘ + Enter</span>
         <button class="btn-paraphrase">
           <span>⟳</span> Clean data
         </button>
       </div>
-    </div>
+      <div class="toolbar-right">
 
-    <!-- Info Bar -->
-    <div class="info-bar">
-      <div class="info-stat">
-        <div class="info-stat-dot"></div>
-        Free · 1,000 words/month
       </div>
     </div>
 
@@ -956,42 +905,48 @@
         }
 
         const pre = document.createElement('pre');
+        pre.style.width = '100%';
+        pre.style.height = '100%';
         pre.style.color = '#e8ecf4';
-        pre.style.padding = '20px';
+        pre.style.padding = '22px 24px';
         pre.style.margin = '0';
         pre.style.whiteSpace = 'pre-wrap';
         pre.style.wordBreak = 'break-word';
+        pre.style.fontFamily = "'Sora', sans-serif";
+        pre.style.fontSize = '15px';
+        pre.style.lineHeight = '1.75';
+        pre.style.fontWeight = '300';
         pre.textContent = cleanedText || JSON.stringify(data, null, 2);
         out.appendChild(pre);
 
         if (cleanedText) {
-          const actionWrap = document.createElement('div');
-          actionWrap.style.display = 'flex';
-          actionWrap.style.gap = '8px';
-          actionWrap.style.padding = '10px 20px';
+          const toolbarRight = document.querySelector('.toolbar-right');
+          if (toolbarRight) {
+            toolbarRight.innerHTML = '';
+            toolbarRight.style.gap = '12px';
 
-          const copyAction = document.createElement('button');
-          copyAction.className = 'btn-paraphrase';
-          copyAction.textContent = 'Copy cleaned text';
-          copyAction.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(cleanedText);
-            } catch (err) {
-              console.error('Copy failed:', err);
-              alert('Unable to copy text from browser clipboard.');
-            }
-          });
+            const copyAction = document.createElement('button');
+            copyAction.className = 'btn-paraphrase';
+            copyAction.textContent = 'Copy cleaned text';
+            copyAction.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(cleanedText);
+              } catch (err) {
+                console.error('Copy failed:', err);
+                alert('Unable to copy text from browser clipboard.');
+              }
+            });
 
-          const dl = document.createElement('button');
-          dl.className = 'btn-paraphrase';
-          dl.textContent = 'Download cleaned CSV';
-          dl.addEventListener('click', () => {
-            downloadCsv(cleanedText, 'cleaned.csv');
-          });
+            const dl = document.createElement('button');
+            dl.className = 'btn-paraphrase';
+            dl.textContent = 'Download cleaned CSV';
+            dl.addEventListener('click', () => {
+              downloadCsv(cleanedText, 'cleaned.csv');
+            });
 
-          actionWrap.appendChild(copyAction);
-          actionWrap.appendChild(dl);
-          out.appendChild(actionWrap);
+            toolbarRight.appendChild(copyAction);
+            toolbarRight.appendChild(dl);
+          }
         }
 
       } catch (err) {
